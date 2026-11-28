@@ -56,11 +56,15 @@ export class ChatGateway
   }
 
   public handleConnection(client: Socket): void {
-    const { token } = client.handshake.auth
-    const userInfo = this.jwtService.decode(token)
-    const user = new UserDTO(userInfo)
-    userList.set(client.id, user)
-    this.server.emit('online')
-    return this.logger.log(`Client connected: ${client.id}`)
+    try {
+      const { token } = client.handshake.auth
+      const userInfo = this.jwtService.verify(token)
+      const user = new UserDTO(userInfo)
+      userList.set(client.id, user)
+      this.server.emit('online')
+      return this.logger.log(`Client connected: ${client.id}`)
+    } catch {
+      client.disconnect(true)
+    }
   }
 }
